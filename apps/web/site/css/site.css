@@ -165,7 +165,7 @@ svg { display: block; overflow: visible; }
 .flower { display: none; }
 .questions__list a { display: inline-block; padding: 8px 0; font: italic 400 clamp(32px, 4.4vw, 80px)/1.02 var(--italic); letter-spacing: -0.03em; text-decoration-thickness: 1px; text-underline-offset: 0.14em; text-wrap: balance; }
 .js .questions__stage { display: grid; justify-items: center; gap: 34px; }
-.js .flower { display: block; width: min(92vw, 78svh, 760px); }
+.js .flower { display: block; width: min(92vw, 56svh, 760px); }
 .js .questions__list { min-height: 5.6em; max-width: 820px; }
 .js .questions__list li { display: none; }
 .js .questions__list li.now { display: block; }

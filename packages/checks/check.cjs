@@ -81,6 +81,10 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press('End');
     fail((await page.locator('.years__age').textContent()) === '80', 'years: the End key does not reach 80');
     const petals = page.locator('.petal');
+    await page.evaluate(() => scrollTo({ top: document.querySelector('.questions').getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+    await page.waitForTimeout(900);
+    const low = await page.locator('.questions__list li:visible a').evaluate((a) => a.getBoundingClientRect().bottom - innerHeight);
+    fail(low <= 0, `flower: the question is ${Math.round(low)}px below the screen while you pick a petal`);
     fail((await petals.count()) === 9, 'flower: there should be nine petals');
     for (let i = 0; i < 9; i++) {
       await petals.nth(i).focus();
