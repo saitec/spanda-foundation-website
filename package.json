@@ -1,0 +1,12 @@
+{
+  "name": "spanda-foundation",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory apps/web/site",
+    "build": "python3 apps/web/build.py",
+    "check": "npm run build && node packages/checks/check.cjs",
+    "screens": "npm run build && node packages/checks/screens.cjs",
+    "film": "npm run build && node packages/checks/film.cjs"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}

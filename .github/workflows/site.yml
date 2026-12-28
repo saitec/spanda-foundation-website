@@ -1,0 +1,45 @@
+name: Site
+
+# Every push and every pull request is checked. A push to main that passes goes live.
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+concurrency: { group: "site-${{ github.ref }}", cancel-in-progress: false }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with: { path: apps/web/dist }
+
+  live:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.go.outputs.page_url }}" }
+    steps:
+      - id: go
+        uses: actions/deploy-pages@v5
+      - name: Open the live page and make sure it is this one
+        run: |
+          for i in 1 2 3 4 5 6; do
+            curl -fsSL "${{ steps.go.outputs.page_url }}" | grep -q "<title>Spanda Foundation" && echo "live" && exit 0
+            sleep 10
+          done
+          echo "The page did not answer" && exit 1
